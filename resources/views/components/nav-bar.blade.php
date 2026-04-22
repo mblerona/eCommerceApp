@@ -6,9 +6,13 @@
             <a href="{{ route('marketplace') }}" class="text-gray-600 hover:text-green-600 transition">Marketplace</a>
 
             @auth
-                <a href="{{ route('cart') }}" class="text-gray-600 hover:text-green-600 transition">🛒 Cart</a>
-                <a href="{{ route('buyer.orders') }}" class="text-gray-600 hover:text-green-600 transition">My Orders</a>
+                {{-- Buyer & BuyerVendor only --}}
+                @if(auth()->user()->isBuyer())
+                    <a href="{{ route('cart') }}" class="text-gray-600 hover:text-green-600 transition">🛒 Cart</a>
+                    <a href="{{ route('buyer.orders') }}" class="text-gray-600 hover:text-green-600 transition">My Orders</a>
+                @endif
 
+                {{-- Vendor & BuyerVendor only --}}
                 @if(auth()->user()->isVendor())
                     <a href="{{ route('vendor.products') }}" class="text-gray-600 hover:text-green-600 transition">My Products</a>
                     <a href="{{ route('vendor.orders') }}" class="text-gray-600 hover:text-green-600 transition">Vendor Orders</a>

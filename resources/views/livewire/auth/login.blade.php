@@ -72,45 +72,47 @@ new #[Layout('components.layouts.auth')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-6">
-    <x-auth-header title="Log in to your account" description="Enter your email and password below to log in" />
+<div class="flex flex-col gap-5">
+    <div class="text-center mb-2">
+        <h1 class="text-2xl font-bold text-gray-900">Welcome back</h1>
+        <p class="text-gray-500 text-sm mt-1">Enter your credentials to access your account</p>
+    </div>
 
-    <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
-    <form wire:submit="login" class="flex flex-col gap-6">
-        <!-- Email Address -->
-        <flux:input wire:model="email" label="{{ __('Email address') }}" type="email" name="email" required autofocus autocomplete="email" placeholder="email@example.com" />
-
-        <!-- Password -->
-        <div class="relative">
-            <flux:input
-                wire:model="password"
-                label="{{ __('Password') }}"
-                type="password"
-                name="password"
-                required
-                autocomplete="current-password"
-                placeholder="Password"
-            />
-
-            @if (Route::has('password.request'))
-                <x-text-link class="absolute right-0 top-0" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </x-text-link>
-            @endif
+    <form wire:submit="login" class="flex flex-col gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <input wire:model="email" type="email" required autofocus placeholder="email@example.com"
+                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 text-sm" />
+            @error('email') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
 
-        <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
-
-        <div class="flex items-center justify-end">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
+        <div>
+            <div class="flex justify-between items-center mb-1">
+                <label class="block text-sm font-medium text-gray-700">Password</label>
+                @if(Route::has('password.request'))
+                    <a href="{{ route('password.request') }}" class="text-xs text-green-600 hover:underline">Forgot password?</a>
+                @endif
+            </div>
+            <input wire:model="password" type="password" required placeholder="Password"
+                   class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 text-sm" />
+            @error('password') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
         </div>
+
+        <div class="flex items-center gap-2">
+            <input wire:model="remember" type="checkbox" id="remember" class="w-4 h-4 text-green-600 rounded" />
+            <label for="remember" class="text-sm text-gray-600">Remember me</label>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-green-600 text-white py-2.5 rounded-lg hover:bg-green-700 transition font-semibold text-sm mt-2">
+            Log in
+        </button>
     </form>
 
-    <div class="space-x-1 text-center text-sm text-zinc-600 dark:text-zinc-400">
+    <p class="text-center text-sm text-gray-600">
         Don't have an account?
-        <x-text-link href="{{ route('register') }}">Sign up</x-text-link>
-    </div>
+        <a href="{{ route('register') }}" class="text-green-600 hover:underline font-medium" wire:navigate>Sign up</a>
+    </p>
 </div>

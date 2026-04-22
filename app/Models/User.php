@@ -61,12 +61,12 @@ class User extends Authenticatable
 
     public function isVendor(): bool
     {
-        return $this->role === UserRole::Vendor;
+        return $this->role === UserRole::Vendor || $this->role === UserRole::BuyerVendor;
     }
 
     public function isBuyer(): bool
     {
-        return $this->role === UserRole::Buyer;
+        return $this->role === UserRole::Buyer || $this->role === UserRole::BuyerVendor;
     }
 
     public function isAdmin(): bool

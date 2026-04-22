@@ -6,5 +6,6 @@ enum UserRole: string
 {
     case Buyer = 'buyer';
     case Vendor = 'vendor';
+    case BuyerVendor = 'buyer_vendor';
     case Admin = 'admin';
 }

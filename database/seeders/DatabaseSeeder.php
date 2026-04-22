@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             'role' => UserRole::Admin,
         ]);
 
-        // Buyer
+        // Buyer only
         User::factory()->create([
             'name' => 'John Buyer',
             'email' => 'buyer@test.com',
@@ -28,7 +28,25 @@ class DatabaseSeeder extends Seeder
             'role' => UserRole::Buyer,
         ]);
 
-        // Vendors with products
+        // BuyerVendor (both)
+        $bothUser = User::factory()->create([
+            'name' => 'Sara Both',
+            'email' => 'both@test.com',
+            'password' => bcrypt('password'),
+            'role' => UserRole::BuyerVendor,
+        ]);
+
+        $bothVendor = Vendor::create([
+            'user_id' => $bothUser->id,
+            'shop_name' => 'SaraShop',
+            'description' => 'I buy and sell!',
+        ]);
+
+        Product::factory()->count(4)->create([
+            'vendor_id' => $bothVendor->id,
+        ]);
+
+        // Vendors only
         $vendorUsers = [
             ['name' => 'Alice Vendor', 'email' => 'alice@test.com', 'shop' => 'TechHaven', 'desc' => 'Best tech gadgets online'],
             ['name' => 'Bob Vendor', 'email' => 'bob@test.com', 'shop' => 'StyleHub', 'desc' => 'Fashion for everyone'],
