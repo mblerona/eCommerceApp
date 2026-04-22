@@ -214,3 +214,9 @@ php artisan optimize:clear                 # Clear all caches
 | Vendor buying own products | Filtered out of marketplace query for vendor users |
 | Price changes after cart addition | Cart reflects live price, order locks price at checkout time |
 | User accessing another user's cart | Cart always scoped to `Auth::id()` — no cross-user access possible |
+
+> **Note on Controllers:** This project uses Livewire components as route handlers directly
+> (e.g. `Route::get('/marketplace', ProductIndex::class)`). Traditional HTTP controllers
+> are intentionally omitted — Livewire components serve the same routing purpose while
+> keeping the UI and interaction logic co-located. All business logic is still delegated
+> to Actions and Services, never placed in the component itself.

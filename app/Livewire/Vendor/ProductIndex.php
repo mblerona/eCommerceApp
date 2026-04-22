@@ -36,4 +36,9 @@ class ProductIndex extends Component
         return view('livewire.vendor.product-index', compact('products'))
             ->layout('layouts.app');
     }
+
+    // TODO: Vendor deletes product with active orders — soft delete prevents data loss
+// but active orders (paid/shipped) still reference this product. A production
+// solution would prevent deletion if the product has non-delivered orders,
+// or at minimum warn the vendor before deletion.
 }

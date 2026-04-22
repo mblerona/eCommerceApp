@@ -77,6 +77,18 @@ class CartIndex extends Component
 
     public function render()
     {
+        // TODO: Handle soft-deleted products in cart — if a vendor deletes a product
+        // that a buyer has in their cart, the cart view will crash trying to access
+        // $item->product->name on null. A production solution would either remove
+        // orphaned cart items automatically or show a warning to the buyer that
+        // the item is no longer available and block checkout for that item.
+
+        // TODO: Price change transparency — currently the cart reflects live product
+        // prices (no snapshot). If a vendor updates a price, the buyer's cart total
+        // changes silently. A production solution would either snapshot the price
+        // at cart-addition time and notify the buyer of changes, or show a visual
+        // indicator when the price has changed since the item was added to cart.
+
         $cart = Cart::with('items.product.vendor')
             ->where('user_id', Auth::id())
             ->first();
