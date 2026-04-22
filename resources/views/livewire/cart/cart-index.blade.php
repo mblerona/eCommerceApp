@@ -59,10 +59,10 @@
                 </div>
 
                 <div class="flex justify-end">
-{{--                    <a href="{{ route('checkout') }}"--}}
-{{--                       class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition font-medium">--}}
-{{--                        Proceed to Checkout →--}}
-{{--                    </a>--}}
+                    <a href="{{ route('checkout') }}"
+                       class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition font-medium">
+                        Proceed to Checkout →
+                    </a>
                 </div>
             </div>
         @else

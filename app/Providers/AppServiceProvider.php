@@ -22,5 +22,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Route::model('product', Product::class);
+        Route::model('order', \App\Domain\OrderManagement\Models\Order::class);
     }
 }

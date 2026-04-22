@@ -7,16 +7,13 @@
 
             @auth
                 <a href="{{ route('cart') }}" class="text-gray-600 hover:text-green-600 transition">🛒 Cart</a>
+                <a href="{{ route('buyer.orders') }}" class="text-gray-600 hover:text-green-600 transition">My Orders</a>
 
-{{--                @if(auth()->user()->isVendor())--}}
-{{--                    <a href="{{ route('vendor.products') }}" class="text-gray-600 hover:text-green-600 transition">My Products</a>--}}
-{{--                    <a href="{{ route('vendor.orders') }}" class="text-gray-600 hover:text-green-600 transition">Vendor Orders</a>--}}
-{{--                @endif--}}
-
-{{--                <a href="{{ route('buyer.orders') }}" class="text-gray-600 hover:text-green-600 transition">My Orders</a>--}}
                 @if(auth()->user()->isVendor())
                     <a href="{{ route('vendor.products') }}" class="text-gray-600 hover:text-green-600 transition">My Products</a>
+                    <a href="{{ route('vendor.orders') }}" class="text-gray-600 hover:text-green-600 transition">Vendor Orders</a>
                 @endif
+
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit" class="bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 transition">

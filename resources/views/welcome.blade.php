@@ -23,7 +23,7 @@
                     <a href="{{ route('vendor.products') }}" class="text-gray-600 hover:text-green-600 transition">My Products</a>
                 @endif
 
-                <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-green-600 transition">Dashboard</a>
+{{--                <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-green-600 transition">Dashboard</a>--}}
 
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
