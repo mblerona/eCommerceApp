@@ -203,7 +203,7 @@ php artisan optimize:clear                 # Clear all caches
 
 ---
 
-## Edge Cases Handled
+## Edge Cases Identified
 
 | Edge Case | How We Handle It |
 |---|---|
