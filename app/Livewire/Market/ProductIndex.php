@@ -32,6 +32,8 @@ class ProductIndex extends Component
             ->when($this->maxPrice, fn($q) => $q->where('price', '<=', $this->maxPrice))
             ->paginate(12);
 
+
+
         $vendors = Vendor::orderBy('shop_name')->get();
 
         return view('livewire.market.product-index', compact('products', 'vendors'))

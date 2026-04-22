@@ -3,10 +3,12 @@
 namespace App\Domain\OrderManagement\Services;
 
 use App\Domain\Cart\Models\Cart;
+use App\Domain\Cart\Models\CartItem;
 use App\Domain\OrderManagement\Actions\CreateOrderAction;
 use App\Domain\OrderManagement\DTOs\CreateOrderDTO;
 use App\Domain\OrderManagement\Enums\OrderStatus;
 use App\Domain\OrderManagement\Models\Order;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CheckoutService
@@ -16,29 +18,36 @@ class CheckoutService
         private CreateOrderAction $createOrderAction,
     ) {}
 
-    public function checkout(Cart $cart, string $paymentMethod): Order
+    public function checkout(Cart $cart, string $paymentMethod, array $selectedItemIds = []): Order
     {
-        if ($cart->items->isEmpty()) {
-            throw new \Exception("Your cart is empty.");
+        // Filter to only selected items, or use all if none specified
+        $items = $cart->items->when(
+            !empty($selectedItemIds),
+            // Only checkout items the user explicitly selected,
+            // allowing partial checkout without clearing the whole cart
+            fn($c) => $c->filter(fn($item) => in_array($item->id, $selectedItemIds))
+        );
+
+        if ($items->isEmpty()) {
+            throw new \Exception("No items selected for checkout.");
         }
 
-        // Validate stock
-        foreach ($cart->items as $item) {
+        // Validate stock for selected items only
+        foreach ($items as $item) {
             if ($item->quantity > $item->product->stock) {
                 throw new \Exception("Insufficient stock for {$item->product->name}.");
             }
         }
 
-        $total = $cart->total();
+        $total = $items->sum(fn($item) => $item->product->price * $item->quantity);
 
-        // Simulate payment
         $paymentSuccess = $this->paymentSimulator->process($total, $paymentMethod);
 
         if (!$paymentSuccess) {
             throw new \Exception("Payment failed. Orders over \$999 cannot be processed.");
         }
 
-        return DB::transaction(function () use ($cart, $paymentMethod, $total) {
+        return DB::transaction(function () use ($cart, $items, $paymentMethod, $total) {
             $dto = new CreateOrderDTO(
                 userId: $cart->user_id,
                 status: OrderStatus::Paid,
@@ -46,10 +55,10 @@ class CheckoutService
                 total: $total,
             );
 
-            $order = $this->createOrderAction->execute($dto, $cart);
+            // Create order only from selected items
+            $order = $this->createOrderAction->executeFromItems($dto, $items);
 
-            // Decrement stock with pessimistic lock to prevent race conditions
-            foreach ($cart->items as $item) {
+            foreach ($items as $item) {
                 $product = \App\Domain\ProductCatalog\Models\Product::lockForUpdate()
                     ->find($item->product_id);
 
@@ -58,10 +67,10 @@ class CheckoutService
                 }
 
                 $product->decrement('stock', $item->quantity);
-            }
 
-            // Clear cart
-            $cart->items()->delete();
+                // Only delete selected items from cart, leaving unselected ones intact
+                $item->delete();
+            }
 
             return $order;
         });

@@ -3,6 +3,7 @@
 namespace App\Livewire\Checkout;
 
 use App\Domain\Cart\Models\Cart;
+use App\Domain\Cart\Models\CartItem;
 use App\Domain\OrderManagement\Services\CheckoutService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -22,8 +23,11 @@ class CheckoutIndex extends Component
             return;
         }
 
+        $selectedItemIds = session('checkout_items', []);
+
         try {
-            $order = $checkoutService->checkout($cart, $this->paymentMethod);
+            $order = $checkoutService->checkout($cart, $this->paymentMethod, $selectedItemIds);
+            session()->forget('checkout_items');
             $this->redirect(route('buyer.orders.show', $order), navigate: true);
         } catch (\Exception $e) {
             session()->flash('error', $e->getMessage());
@@ -36,7 +40,17 @@ class CheckoutIndex extends Component
             ->where('user_id', Auth::id())
             ->first();
 
-        return view('livewire.checkout.checkout-index', compact('cart'))
+        $selectedItemIds = session('checkout_items', []);
+
+        // Fetch selected CartItem models directly from DB to avoid
+        // Livewire serialization issues with Eloquent collections
+        $selectedItems = CartItem::with('product.vendor')
+            ->whereIn('id', $selectedItemIds)
+            ->get();
+
+        $total = $selectedItems->sum(fn($item) => $item->product->price * $item->quantity);
+
+        return view('livewire.checkout.checkout-index', compact('cart', 'selectedItems', 'total'))
             ->layout('layouts.app');
     }
 }

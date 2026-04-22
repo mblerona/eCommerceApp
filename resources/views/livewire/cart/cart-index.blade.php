@@ -1,5 +1,4 @@
 <div>
-
     <div class="max-w-4xl mx-auto px-4 py-8">
         <h1 class="text-3xl font-bold text-gray-800 mb-6">Shopping Cart</h1>
 
@@ -19,10 +18,17 @@
                         <div class="divide-y divide-gray-100">
                             @foreach($items as $item)
                                 <div class="px-6 py-4 flex items-center gap-4">
+                                    {{-- Checkbox to select item for checkout --}}
+                                    <input
+                                        type="checkbox"
+                                        wire:model.live="selectedItems"
+                                        value="{{ $item->id }}"
+                                        class="w-4 h-4 text-green-600 rounded"
+                                    />
                                     <img src="{{ $item->product->image_url }}" class="w-16 h-16 object-cover rounded-lg" />
                                     <div class="flex-1">
                                         <h3 class="font-medium text-gray-800">{{ $item->product->name }}</h3>
-                                        <p class="text-blue-600 font-bold">${{ number_format($item->product->price, 2) }}</p>
+                                        <p class="text-green-600 font-bold">${{ number_format($item->product->price, 2) }}</p>
                                         <p class="text-xs text-gray-400">{{ $item->product->stock }} in stock</p>
                                     </div>
                                     <div class="flex items-center gap-2">
@@ -52,23 +58,28 @@
                     </div>
                 @endforeach
 
-                {{-- Total --}}
-                <div class="bg-white rounded-xl shadow p-6 flex justify-between items-center">
-                    <span class="text-xl font-bold text-gray-800">Total</span>
-                    <span class="text-2xl font-bold text-blue-600">${{ number_format($cart->total(), 2) }}</span>
-                </div>
-
-                <div class="flex justify-end">
-                    <a href="{{ route('checkout') }}"
-                       class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition font-medium">
-                        Proceed to Checkout →
-                    </a>
+                {{-- Selected Total & Checkout --}}
+                <div class="bg-white rounded-xl shadow p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <p class="text-sm text-gray-500">{{ count($selectedItems) }} item(s) selected</p>
+                            <p class="text-xl font-bold text-gray-800">
+                                Selected Total:
+                                <span class="text-green-600">${{ number_format($this->selectedTotal, 2) }}</span>
+                            </p>
+                        </div>
+                        <button
+                            wire:click="proceedToCheckout"
+                            class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition font-medium">
+                            Checkout Selected →
+                        </button>
+                    </div>
                 </div>
             </div>
         @else
             <div class="bg-white rounded-xl shadow p-12 text-center">
                 <p class="text-gray-500 text-lg mb-4">Your cart is empty.</p>
-                <a href="{{ route('marketplace') }}" class="text-blue-600 hover:underline">Browse Marketplace</a>
+                <a href="{{ route('marketplace') }}" class="text-green-600 hover:underline">Browse Marketplace</a>
             </div>
         @endif
     </div>
