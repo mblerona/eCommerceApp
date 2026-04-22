@@ -7,6 +7,11 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+use App\Livewire\Market\ProductIndex;
+
+Route::get('/marketplace', ProductIndex::class)->name('marketplace');
+
+
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
