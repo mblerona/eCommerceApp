@@ -2,11 +2,12 @@
 
 namespace App\Livewire\Market;
 
+use App\Domain\Cart\Actions\AddToCartAction;
 use App\Domain\ProductCatalog\Models\Product;
 use App\Domain\ProductCatalog\Models\Vendor;
 use Livewire\Component;
 use Livewire\WithPagination;
-
+use Illuminate\Support\Facades\Auth;
 class ProductIndex extends Component
 {
     use WithPagination;
@@ -35,5 +36,21 @@ class ProductIndex extends Component
 
         return view('livewire.market.product-index', compact('products', 'vendors'))
             ->layout('layouts.app');
+    }
+
+    public function addToCart(string $productId): void
+    {
+        if (!Auth::check()) {
+            $this->redirect(route('login'));
+            return;
+        }
+
+        try {
+            $product = Product::findOrFail($productId);
+            (new AddToCartAction())->execute($product);
+            session()->flash('message', 'Added to cart!');
+        } catch (\Exception $e) {
+            session()->flash('error', $e->getMessage());
+        }
     }
 }

@@ -1,4 +1,15 @@
 <div>
+
+    @if(session('message'))
+        <div class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+            {{ session('message') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+            {{ session('error') }}
+        </div>
+    @endif
     <div class="max-w-7xl mx-auto px-4 py-8">
         <h1 class="text-3xl font-bold text-gray-800 mb-6">Marketplace</h1>
 
@@ -47,9 +58,18 @@
                         <p class="text-xs text-gray-500 mb-1">{{ $product->vendor->shop_name }}</p>
                         <p class="text-blue-600 font-bold text-lg">${{ number_format($product->price, 2) }}</p>
                         <p class="text-xs text-gray-400">{{ $product->stock }} in stock</p>
-                        <button class="mt-auto w-full bg-blue-600 text-white py-1.5 rounded-lg hover:bg-blue-700 transition text-xs font-medium">
-                            Add to Cart
-                        </button>
+                        @auth
+                            <button
+                                wire:click="addToCart('{{ $product->id }}')"
+                                class="mt-auto w-full bg-green-600 text-white py-1.5 rounded-lg hover:bg-green-700 transition text-xs font-medium">
+                                Add to Cart
+                            </button>
+                        @else
+{{--                            <a href="{{ route('login') }}"--}}
+{{--                               class="mt-auto w-full bg-gray-200 text-gray-600 py-1.5 rounded-lg hover:bg-gray-300 transition text-xs font-medium text-center block">--}}
+{{--                                Login to Buy--}}
+{{--                            </a>--}}
+                        @endauth
                     </div>
                 </div>
             @empty
