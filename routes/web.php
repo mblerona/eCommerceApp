@@ -2,15 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+use App\Livewire\Market\ProductIndex;
+use App\Livewire\Vendor\ProductIndex as VendorProductIndex;
+use App\Livewire\Vendor\ProductCreate;
+use App\Livewire\Vendor\ProductEdit;
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-use App\Livewire\Market\ProductIndex;
-
 Route::get('/marketplace', ProductIndex::class)->name('marketplace');
-
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
@@ -22,6 +23,10 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');
     Volt::route('settings/appearance', 'settings.appearance')->name('settings.appearance');
+
+    Route::get('/vendor/products', VendorProductIndex::class)->name('vendor.products');
+    Route::get('/vendor/products/create', ProductCreate::class)->name('vendor.products.create');
+    Route::get('/vendor/products/{product}/edit', ProductEdit::class)->name('vendor.products.edit');
 });
 
 require __DIR__.'/auth.php';

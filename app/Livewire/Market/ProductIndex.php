@@ -33,7 +33,7 @@ class ProductIndex extends Component
 
         $vendors = Vendor::orderBy('shop_name')->get();
 
-        return view('livewire.market.index', compact('products', 'vendors'))
+        return view('livewire.market.product-index', compact('products', 'vendors'))
             ->layout('layouts.app');
     }
 }
