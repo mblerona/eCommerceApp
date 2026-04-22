@@ -29,4 +29,8 @@ class Cart extends Model
     {
         return $this->items->sum(fn($item) => $item->product->price * $item->quantity);
     }
+    protected static function newFactory()
+    {
+        return \Database\Factories\CartFactory::new();
+    }
 }

@@ -23,4 +23,8 @@ class CartItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+    protected static function newFactory()
+    {
+        return \Database\Factories\CartItemFactory::new();
+    }
 }
